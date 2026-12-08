@@ -67,6 +67,54 @@ func TestCleanupWithNilManager(t *testing.T) {
 	r.cleanup() // must not panic
 }
 
+func TestShouldCreateMigDeviceNodesInDevRoot(t *testing.T) {
+	tests := map[string]struct {
+		driverRootCtrPath string
+		devRootCtrPath    string
+		expected          bool
+	}{
+		"containerized driver": {
+			driverRootCtrPath: "/driver-root",
+			devRootCtrPath:    "/driver-root",
+			expected:          true,
+		},
+		"host driver": {
+			driverRootCtrPath: "/host",
+			devRootCtrPath:    "/host",
+			expected:          true,
+		},
+		"driver root differs from dev root": {
+			driverRootCtrPath: "/driver-root",
+			devRootCtrPath:    "/host",
+			expected:          false,
+		},
+		"dev root not configured": {
+			driverRootCtrPath: "/run/nvidia/driver",
+			devRootCtrPath:    "",
+			expected:          false,
+		},
+		"no roots configured": {
+			driverRootCtrPath: "",
+			devRootCtrPath:    "",
+			expected:          false,
+		},
+	}
+
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			r := &Reconfigure{
+				opts: &Options{
+					DriverRootCtrPath: tt.driverRootCtrPath,
+					DevRootCtrPath:    tt.devRootCtrPath,
+				},
+			}
+			if result := r.shouldCreateMigDeviceNodesInDevRoot(); result != tt.expected {
+				t.Errorf("shouldCreateMigDeviceNodesInDevRoot() = %t, want %t", result, tt.expected)
+			}
+		})
+	}
+}
+
 func TestMaybeSetPaused(t *testing.T) {
 	reconfigure := &Reconfigure{}
 

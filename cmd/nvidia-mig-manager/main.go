@@ -233,7 +233,7 @@ func main() {
 			Name:        "driver-root-ctr-path",
 			Aliases:     []string{"a"},
 			Value:       DefaultDriverRootCtrPath,
-			Usage:       "Root path to the NVIDIA driver installation mounted in the container. Only used if --cdi-enabled is set.",
+			Usage:       "Root path to the NVIDIA driver installation mounted in the container.",
 			Destination: &driverRootCtrPath,
 			Sources:     cli.EnvVars("DRIVER_ROOT_CTR_PATH"),
 		},
@@ -255,7 +255,7 @@ func main() {
 			Name:        "dev-root-ctr-path",
 			Aliases:     []string{"j"},
 			Value:       "",
-			Usage:       "Root path to the NVIDIA device nodes mounted in the container. Only used if --cdi-enabled is set.",
+			Usage:       "Root path to the NVIDIA device nodes mounted in the container.",
 			Destination: &devRootCtrPath,
 			Sources:     cli.EnvVars("DEV_ROOT_CTR_PATH"),
 		},
@@ -522,14 +522,14 @@ func migReconfigure(ctx context.Context, migConfigValue string, clientset *kuber
 		DefaultGPUClientsNamespace: defaultGPUClientsNamespaceFlag,
 		WithReboot:                 withRebootFlag,
 		WithShutdownHostGPUClients: withShutdownHostGPUClientsFlag,
+		DriverRootCtrPath:          driverRootCtrPath,
+		DevRootCtrPath:             devRootCtrPath,
 	}
 
 	if cdiEnabledFlag {
 		opts.CDIEnabled = true
 		opts.DriverRoot = driverRoot
-		opts.DriverRootCtrPath = driverRootCtrPath
 		opts.DevRoot = devRoot
-		opts.DevRootCtrPath = devRootCtrPath
 		opts.DriverLibraryPath = driverLibraryPath
 		opts.NvidiaSMIPath = nvidiaSMIPath
 		opts.NvidiaCDIHookPath = nvidiaCDIHookPath

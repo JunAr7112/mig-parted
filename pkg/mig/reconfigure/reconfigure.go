@@ -228,6 +228,12 @@ func (r *Reconfigure) Run() error {
 			_ = r.setState(migStateFailed)
 			return fmt.Errorf("failed to handle CDI: %w", err)
 		}
+	} else if r.shouldCreateMigDeviceNodesInDevRoot() {
+		log.Info("Running nvidia-smi to create MIG device nodes in the dev root")
+		if err := r.runNvidiaSMI(); err != nil {
+			_ = r.setState(migStateFailed)
+			return fmt.Errorf("failed to run nvidia-smi: %w", err)
+		}
 	}
 
 	if r.opts.WithShutdownHostGPUClients {
@@ -691,6 +697,16 @@ func (r *Reconfigure) waitForPodsWithNodeSelector(nodeSelectorKey string, timeou
 		}
 		return matchCount == 0, nil
 	})
+}
+
+// shouldCreateMigDeviceNodesInDevRoot reports whether nvidia-smi must be run from
+// the driver root when CDI is disabled. When the driver root is also the dev root
+// (e.g. a containerized driver), its /dev is private to the driver container, so
+// the nvidia-cap* nodes for new MIG instances are only created there if an NVML
+// client runs inside that root. Consumers such as the device plugin reference the
+// nodes at that location.
+func (r *Reconfigure) shouldCreateMigDeviceNodesInDevRoot() bool {
+	return r.opts.DevRootCtrPath != "" && r.opts.DriverRootCtrPath == r.opts.DevRootCtrPath
 }
 
 func (r *Reconfigure) runNvidiaSMI() error {
